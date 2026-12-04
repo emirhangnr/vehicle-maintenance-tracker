@@ -1,0 +1,15 @@
+{# Maintenance record form fields. Expects `maintenance_values`, `maintenance_errors` and `maintenance_types`. #}
+{% from "_macros.html" import field %}
+{% set v, e = maintenance_values, maintenance_errors %}
+<div class="form-grid">
+  {{ field("maintenance_type", "Bakım tipi", v, e, required=true, extra='maxlength="50" list="maintenance-types"') }}
+  {{ field("service_date", "Bakım tarihi", v, e, type="date", required=true) }}
+  {{ field("odometer_km", "Bakım anındaki kilometre", v, e, type="number", extra='min="0"') }}
+  {{ field("cost", "Maliyet (TL)", v, e, extra='inputmode="decimal" placeholder="1.500,00"') }}
+  {{ field("next_due_date", "Sonraki bakım tarihi", v, e, type="date") }}
+  {{ field("next_due_km", "Sonraki bakım kilometresi", v, e, type="number", extra='min="0"') }}
+  {{ field("notes", "Not", v, e, type="textarea", extra='maxlength="1000"', wide=true) }}
+</div>
+<datalist id="maintenance-types">
+  {% for t in maintenance_types %}<option value="{{ t }}">{% endfor %}
+</datalist>
