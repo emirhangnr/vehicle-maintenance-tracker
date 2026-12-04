@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.plate }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ vehicle.plate }} <span class="muted">· {{ vehicle.brand }} {{ vehicle.model }}</span></h1>
+  <a class="btn secondary" href="/vehicles">← Araçlar</a>
+</div>
+
+{% if message %}<div class="alert success">{{ message }}</div>{% endif %}
+
+<section class="card">
+  <h2>Bakım geçmişi</h2>
+  {% if records %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tarih</th>
+          <th>Bakım tipi</th>
+          <th class="num">Kilometre</th>
+          <th class="num">Maliyet (TL)</th>
+          <th>Sonraki bakım</th>
+          <th>Not</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.service_date.strftime("%d.%m.%Y") }}</td>
+          <td>{{ r.maintenance_type }}</td>
+          <td class="num">{{ r.odometer_km if r.odometer_km is not none else "—" }}</td>
+          <td class="num">{{ r.cost if r.cost is not none else "—" }}</td>
+          <td>
+            {% if r.next_due_date %}{{ r.next_due_date.strftime("%d.%m.%Y") }}{% endif %}
+            {% if r.next_due_date and r.next_due_km %} / {% endif %}
+            {% if r.next_due_km %}{{ r.next_due_km }} km{% endif %}
+            {% if not r.next_due_date and not r.next_due_km %}—{% endif %}
+          </td>
+          <td>{{ r.notes or "" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Bu araç için henüz bakım kaydı yok.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Araç bilgilerini düzenle</h2>
+  {% if errors %}<div class="alert error">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+  <form method="post" action="/vehicles/{{ vehicle.id }}/edit" novalidate>
+    {% include "vehicles/_form_fields.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">Kaydet</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Aracı sil</h2>
+  <p class="muted">Araç silindiğinde ona ait tüm bakım kayıtları da silinir. Bu işlem geri alınamaz.</p>
+  <form method="post" action="/vehicles/{{ vehicle.id }}/delete" class="inline-form"
+        onsubmit='return confirm({{ (vehicle.plate ~ " plakalı araç ve tüm bakım kayıtları silinsin mi?") | tojson }});'>
+    <button class="btn danger" type="submit">Aracı sil</button>
+  </form>
+</section>
+{% endblock %}

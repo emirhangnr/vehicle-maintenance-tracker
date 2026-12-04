@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Araç Bakım Takip{% endblock %} · Araç Bakım Takip</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/vehicles">Araç Bakım Takip</a>
+      <nav>
+        <a href="/vehicles" {% if active_nav == "vehicles" %}aria-current="page"{% endif %}>Araçlar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer container">
+    YZM6443 dönem projesi · Tüm örnek veriler uydurmadır.
+  </footer>
+</body>
+</html>
