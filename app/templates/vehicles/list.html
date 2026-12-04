@@ -28,7 +28,7 @@
           <td>{{ v.brand }}</td>
           <td>{{ v.model }}</td>
           <td class="num">{{ v.year or "—" }}</td>
-          <td class="num">{{ "{:,}".format(v.current_km).replace(",", ".") }}</td>
+          <td class="num">{{ v.current_km | tr_int }}</td>
         </tr>
         {% endfor %}
       </tbody>

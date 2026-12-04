@@ -9,6 +9,10 @@
 
 {% if message %}<div class="alert success">{{ message }}</div>{% endif %}
 
+<p class="muted">
+  Model yılı: {{ vehicle.year or "—" }} · Güncel kilometre: {{ vehicle.current_km | tr_int }} km
+</p>
+
 <section class="card">
   <h2>Bakım geçmişi</h2>
   {% if records %}
@@ -27,14 +31,14 @@
       <tbody>
         {% for r in records %}
         <tr>
-          <td>{{ r.service_date.strftime("%d.%m.%Y") }}</td>
+          <td>{{ r.service_date | tr_date }}</td>
           <td>{{ r.maintenance_type }}</td>
-          <td class="num">{{ r.odometer_km if r.odometer_km is not none else "—" }}</td>
-          <td class="num">{{ r.cost if r.cost is not none else "—" }}</td>
+          <td class="num">{{ r.odometer_km | tr_int }}</td>
+          <td class="num">{{ r.cost | tr_money }}</td>
           <td>
-            {% if r.next_due_date %}{{ r.next_due_date.strftime("%d.%m.%Y") }}{% endif %}
+            {% if r.next_due_date %}{{ r.next_due_date | tr_date }}{% endif %}
             {% if r.next_due_date and r.next_due_km %} / {% endif %}
-            {% if r.next_due_km %}{{ r.next_due_km }} km{% endif %}
+            {% if r.next_due_km %}{{ r.next_due_km | tr_int }} km{% endif %}
             {% if not r.next_due_date and not r.next_due_km %}—{% endif %}
           </td>
           <td>{{ r.notes or "" }}</td>
@@ -46,6 +50,17 @@
   {% else %}
   <p class="muted">Bu araç için henüz bakım kaydı yok.</p>
   {% endif %}
+</section>
+
+<section class="card" id="new-maintenance">
+  <h2>Bakım kaydı ekle</h2>
+  {% if maintenance_errors %}<div class="alert error">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+  <form method="post" action="/vehicles/{{ vehicle.id }}/maintenances" novalidate>
+    {% include "vehicles/_maintenance_fields.html" %}
+    <div class="form-actions">
+      <button class="btn" type="submit">Bakım kaydını ekle</button>
+    </div>
+  </form>
 </section>
 
 <section class="card">

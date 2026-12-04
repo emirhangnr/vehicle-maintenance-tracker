@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
@@ -7,8 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Vehicle
-from app.schemas.vehicle import VehicleIn, error_messages
-from app.services import vehicle_service
+from app.schemas.common import error_messages
+from app.schemas.vehicle import VehicleIn
+from app.services import maintenance_service, vehicle_service
 from app.templating import templates
 
 router = APIRouter(prefix="/vehicles", tags=["vehicles"])
@@ -19,6 +21,7 @@ FLASH_MESSAGES = {
     "created": "Araç eklendi.",
     "updated": "Araç bilgileri güncellendi.",
     "deleted": "Araç silindi.",
+    "record_added": "Bakım kaydı eklendi.",
 }
 DUPLICATE_PLATE = "Bu plakaya sahip bir araç zaten kayıtlı."
 
@@ -37,7 +40,7 @@ class VehicleForm:
         self.values = {"plate": plate, "brand": brand, "model": model, "year": year, "current_km": current_km}
 
 
-def _vehicle_or_404(db: Session, vehicle_id: int) -> Vehicle:
+def vehicle_or_404(db: Session, vehicle_id: int) -> Vehicle:
     vehicle = vehicle_service.get_vehicle(db, vehicle_id)
     if vehicle is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Araç bulunamadı.")
@@ -69,9 +72,16 @@ def _render_list(request: Request, db: Session, values=None, errors=None, status
     )
 
 
-def _render_detail(
-    request: Request, vehicle: Vehicle, values=None, errors=None, status_code: int = 200
+def render_detail(
+    request: Request,
+    vehicle: Vehicle,
+    values=None,
+    errors=None,
+    maintenance_values=None,
+    maintenance_errors=None,
+    status_code: int = 200,
 ) -> HTMLResponse:
+    """Vehicle page: history, add-maintenance form and edit form. Also used by the maintenance router."""
     records = sorted(vehicle.maintenance_records, key=lambda r: r.service_date, reverse=True)
     return templates.TemplateResponse(
         request,
@@ -82,6 +92,9 @@ def _render_detail(
             "records": records,
             "values": values or _form_values(vehicle),
             "errors": errors or {},
+            "maintenance_values": maintenance_values or {"service_date": date.today().isoformat()},
+            "maintenance_errors": maintenance_errors or {},
+            "maintenance_types": maintenance_service.COMMON_MAINTENANCE_TYPES,
             "message": FLASH_MESSAGES.get(request.query_params.get("msg", "")),
         },
         status_code=status_code,
@@ -107,23 +120,27 @@ def create_vehicle(request: Request, db: DbSession, form: Annotated[VehicleForm,
 
 @router.get("/{vehicle_id}", response_class=HTMLResponse)
 def vehicle_detail(request: Request, vehicle_id: int, db: DbSession) -> HTMLResponse:
-    return _render_detail(request, _vehicle_or_404(db, vehicle_id))
+    return render_detail(request, vehicle_or_404(db, vehicle_id))
 
 
 @router.post("/{vehicle_id}/edit", response_class=HTMLResponse)
 def update_vehicle(request: Request, vehicle_id: int, db: DbSession, form: Annotated[VehicleForm, Depends()]):
-    vehicle = _vehicle_or_404(db, vehicle_id)
+    vehicle = vehicle_or_404(db, vehicle_id)
     try:
         data = VehicleIn.model_validate(form.values)
         vehicle_service.update_vehicle(db, vehicle, data)
     except ValidationError as exc:
-        return _render_detail(request, vehicle, form.values, error_messages(exc), status.HTTP_400_BAD_REQUEST)
+        return render_detail(
+            request, vehicle, form.values, error_messages(exc), status_code=status.HTTP_400_BAD_REQUEST
+        )
     except vehicle_service.DuplicatePlateError:
-        return _render_detail(request, vehicle, form.values, {"plate": DUPLICATE_PLATE}, status.HTTP_400_BAD_REQUEST)
+        return render_detail(
+            request, vehicle, form.values, {"plate": DUPLICATE_PLATE}, status_code=status.HTTP_400_BAD_REQUEST
+        )
     return RedirectResponse(f"/vehicles/{vehicle_id}?msg=updated", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.post("/{vehicle_id}/delete")
 def delete_vehicle(vehicle_id: int, db: DbSession) -> RedirectResponse:
-    vehicle_service.delete_vehicle(db, _vehicle_or_404(db, vehicle_id))
+    vehicle_service.delete_vehicle(db, vehicle_or_404(db, vehicle_id))
     return RedirectResponse("/vehicles?msg=deleted", status_code=status.HTTP_303_SEE_OTHER)
