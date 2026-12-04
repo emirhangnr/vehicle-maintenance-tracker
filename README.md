@@ -34,6 +34,8 @@ Araçların bakım ve servis kayıtlarını yöneten, yaklaşan ve geciken bakı
 - **FR-2.2** Bakım tipi ve bakım tarihi zorunludur; kilometre ve maliyet negatif olamaz.
 - **FR-2.3** Kayda isteğe bağlı olarak bir sonraki bakım tarihi ve/veya kilometresi girilebilmelidir.
 - **FR-2.4** Bir sonraki bakım tarihi, bakım tarihinden önce olamaz.
+- **FR-2.5** Bakım kaydındaki kilometre aracın güncel kilometresinden büyükse, aracın güncel kilometresi
+  bu değere güncellenir.
 
 ### F3 — Bakım geçmişi
 
