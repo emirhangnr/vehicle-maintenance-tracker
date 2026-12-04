@@ -1,0 +1,17 @@
+{# Shared vehicle form fields. Expects `values` and `errors` dicts in the context. #}
+{% macro field(name, label, type="text", required=false, extra="") %}
+  <div class="field{% if errors.get(name) %} has-error{% endif %}">
+    <label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}"
+           {% if required %}required{% endif %} {{ extra }}>
+    {% if errors.get(name) %}<span class="field-error">{{ errors[name] }}</span>{% endif %}
+  </div>
+{% endmacro %}
+
+<div class="form-grid">
+  {{ field("plate", "Plaka", required=true, extra='maxlength="20" placeholder="34 ABC 123"') }}
+  {{ field("brand", "Marka", required=true, extra='maxlength="50"') }}
+  {{ field("model", "Model", required=true, extra='maxlength="50"') }}
+  {{ field("year", "Model yılı", type="number", extra='min="1950"') }}
+  {{ field("current_km", "Güncel kilometre", type="number", extra='min="0"') }}
+</div>
