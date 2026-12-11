@@ -1,0 +1,40 @@
+{# Reminder table. Expects `items` (list of Reminder) and `empty_text`. #}
+{% if items %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Plaka</th>
+        <th>Bakım tipi</th>
+        <th>Sonraki bakım</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in items %}
+      <tr>
+        <td><a href="/vehicles/{{ r.vehicle_id }}">{{ r.plate }}</a></td>
+        <td>{{ r.maintenance_type }}</td>
+        <td>
+          {% if r.next_due_date %}{{ r.next_due_date | tr_date }}{% endif %}
+          {% if r.next_due_date and r.next_due_km %} / {% endif %}
+          {% if r.next_due_km %}{{ r.next_due_km | tr_int }} km{% endif %}
+        </td>
+        <td>
+          {% if r.status == "overdue" %}
+            {% if r.overdue_by_date %}<span class="badge overdue">{{ -r.days_left }} gün geçti</span>{% endif %}
+            {% if r.overdue_by_km %}<span class="badge overdue">{{ (-r.km_left) | tr_int }} km aşıldı</span>{% endif %}
+          {% elif r.days_left == 0 %}
+            <span class="badge upcoming">Bugün</span>
+          {% else %}
+            <span class="badge upcoming">{{ r.days_left }} gün kaldı</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">{{ empty_text }}</p>
+{% endif %}

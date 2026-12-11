@@ -74,6 +74,19 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .btn.danger { background: var(--danger); border-color: var(--danger); }
 .inline-form { display: inline; }
 
+/* Dashboard stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat {
+  display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none;
+}
+.stat:hover { border-color: var(--primary); }
+.stat-value { font-size: 1.75rem; font-weight: 700; }
+.stat-label { color: var(--muted); }
+.stat-overdue .stat-value { color: var(--danger); }
+.stat-upcoming .stat-value { color: var(--warning-text); }
+.badge + .badge { margin-left: 4px; }
+
 /* Messages */
 .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
 .alert.error { background: var(--danger-bg); color: var(--danger); }
