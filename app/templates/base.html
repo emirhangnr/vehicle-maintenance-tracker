@@ -9,9 +9,11 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/vehicles">Araç Bakım Takip</a>
+      <a class="brand" href="/">Araç Bakım Takip</a>
       <nav>
+        <a href="/" {% if active_nav == "dashboard" %}aria-current="page"{% endif %}>Panel</a>
         <a href="/vehicles" {% if active_nav == "vehicles" %}aria-current="page"{% endif %}>Araçlar</a>
+        <a href="/reminders" {% if active_nav == "reminders" %}aria-current="page"{% endif %}>Hatırlatmalar</a>
       </nav>
     </div>
   </header>

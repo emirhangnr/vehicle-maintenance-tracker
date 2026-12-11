@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Hatırlatmalar{% endblock %}
+
+{% block content %}
+<h1>Hatırlatmalar</h1>
+<p class="muted">
+  Her araç ve bakım tipi için yalnızca en son kayıt dikkate alınır. Sonraki bakım tarihi geçmiş veya
+  sonraki bakım kilometresine ulaşılmış kayıtlar <strong>geciken</strong>, tarihi {{ window_days }} gün
+  içinde olanlar <strong>yaklaşan</strong> olarak listelenir.
+</p>
+
+<section class="card" id="overdue">
+  <h2>Geciken bakımlar ({{ summary.overdue | length }})</h2>
+  {% with items = summary.overdue, empty_text = "Geciken bakım yok." %}
+    {% include "_reminder_table.html" %}
+  {% endwith %}
+</section>
+
+<section class="card" id="upcoming">
+  <h2>Yaklaşan bakımlar ({{ summary.upcoming | length }})</h2>
+  {% with items = summary.upcoming, empty_text = "Önümüzdeki " ~ window_days ~ " gün içinde bakım yok." %}
+    {% include "_reminder_table.html" %}
+  {% endwith %}
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Panel{% endblock %}
+
+{% block content %}
+<h1>Panel</h1>
+
+<div class="stats">
+  <a class="stat" href="/vehicles">
+    <span class="stat-value">{{ vehicle_count }}</span>
+    <span class="stat-label">Araç</span>
+  </a>
+  <a class="stat stat-overdue" href="/reminders#overdue">
+    <span class="stat-value">{{ summary.overdue | length }}</span>
+    <span class="stat-label">Geciken bakım</span>
+  </a>
+  <a class="stat stat-upcoming" href="/reminders#upcoming">
+    <span class="stat-value">{{ summary.upcoming | length }}</span>
+    <span class="stat-label">Yaklaşan bakım</span>
+  </a>
+</div>
+
+<section class="card">
+  <h2>Geciken bakımlar</h2>
+  {% with items = summary.overdue[:preview], empty_text = "Geciken bakım yok." %}
+    {% include "_reminder_table.html" %}
+  {% endwith %}
+  {% if summary.overdue | length > preview %}
+  <p><a href="/reminders#overdue">Tümünü gör ({{ summary.overdue | length }})</a></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Yaklaşan bakımlar</h2>
+  {% with items = summary.upcoming[:preview], empty_text = "Önümüzdeki 30 gün içinde bakım yok." %}
+    {% include "_reminder_table.html" %}
+  {% endwith %}
+  {% if summary.upcoming | length > preview %}
+  <p><a href="/reminders#upcoming">Tümünü gör ({{ summary.upcoming | length }})</a></p>
+  {% endif %}
+</section>
+{% endblock %}
