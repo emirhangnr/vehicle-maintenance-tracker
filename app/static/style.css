@@ -74,6 +74,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .btn.danger { background: var(--danger); border-color: var(--danger); }
 .inline-form { display: inline; }
 
+/* History filter */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.filter-bar .field { min-width: 180px; }
+.filter-bar .form-actions { margin-top: 0; }
+
 /* Dashboard stats */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .stat {

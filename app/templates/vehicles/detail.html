@@ -15,6 +15,30 @@
 
 <section class="card">
   <h2>Bakım geçmişi</h2>
+  {% if record_count %}
+  <form method="get" action="/vehicles/{{ vehicle.id }}" class="filter-bar">
+    <div class="field">
+      <label for="type">Bakım tipi</label>
+      <select id="type" name="type">
+        <option value="">Tümü</option>
+        {% for t in type_options %}
+        <option value="{{ t }}" {% if t == selected_type %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sıralama</label>
+      <select id="sort" name="sort">
+        <option value="desc" {% if sort == "desc" %}selected{% endif %}>Yeniden eskiye</option>
+        <option value="asc" {% if sort == "asc" %}selected{% endif %}>Eskiden yeniye</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn secondary" type="submit">Uygula</button>
+      {% if type_filter or sort != "desc" %}<a class="btn secondary" href="/vehicles/{{ vehicle.id }}">Temizle</a>{% endif %}
+    </div>
+  </form>
+  {% endif %}
   {% if records %}
   <div class="table-wrap">
     <table>
@@ -47,6 +71,8 @@
       </tbody>
     </table>
   </div>
+  {% elif record_count %}
+  <p class="muted">Seçilen bakım tipinde kayıt yok.</p>
   {% else %}
   <p class="muted">Bu araç için henüz bakım kaydı yok.</p>
   {% endif %}
