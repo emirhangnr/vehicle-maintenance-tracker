@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Vehicle
+from app.services.maintenance_service import type_key
 
 UPCOMING_WINDOW_DAYS = 30
 
@@ -62,17 +63,11 @@ class ReminderSummary:
     upcoming: list[Reminder] = field(default_factory=list)
 
 
-def _type_key(maintenance_type: str) -> str:
-    # str.lower() maps "İ" to "i" + combining dot; apply Turkish casing first so "DEĞİŞİMİ" == "değişimi".
-    text = " ".join(maintenance_type.split()).replace("İ", "i").replace("I", "ı")
-    return text.lower()
-
-
 def latest_per_type(records: Iterable[RecordLike]) -> list[RecordLike]:
     """Keep only the most recent record of each maintenance type (case and spacing ignored)."""
     latest: dict[str, RecordLike] = {}
     for record in records:
-        key = _type_key(record.maintenance_type)
+        key = type_key(record.maintenance_type)
         current = latest.get(key)
         if current is None or (record.service_date, record.id) > (current.service_date, current.id):
             latest[key] = record

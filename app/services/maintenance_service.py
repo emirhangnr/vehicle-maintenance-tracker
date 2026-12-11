@@ -1,3 +1,6 @@
+from collections.abc import Iterable
+from typing import TypeVar
+
 from sqlalchemy.orm import Session
 
 from app.models import MaintenanceRecord, Vehicle
@@ -13,6 +16,18 @@ COMMON_MAINTENANCE_TYPES = [
     "Muayene",
 ]
 
+NEWEST_FIRST = "desc"
+OLDEST_FIRST = "asc"
+
+R = TypeVar("R", bound=MaintenanceRecord)
+
+
+def type_key(maintenance_type: str) -> str:
+    """Normalize a maintenance type so "Yağ değişimi" and " YAĞ  DEĞİŞİMİ" compare equal."""
+    # str.lower() maps "İ" to "i" + combining dot; apply Turkish casing first.
+    text = " ".join(maintenance_type.split()).replace("İ", "i").replace("I", "ı")
+    return text.lower()
+
 
 def add_record(db: Session, vehicle: Vehicle, data: MaintenanceIn) -> MaintenanceRecord:
     record = MaintenanceRecord(vehicle_id=vehicle.id, **data.model_dump())
@@ -23,3 +38,19 @@ def add_record(db: Session, vehicle: Vehicle, data: MaintenanceIn) -> Maintenanc
     db.commit()
     db.refresh(record)
     return record
+
+
+def history(records: Iterable[R], maintenance_type: str | None = None, order: str = NEWEST_FIRST) -> list[R]:
+    """Maintenance history sorted by service date (FR-3.2), optionally limited to one type (FR-3.3)."""
+    if maintenance_type:
+        wanted = type_key(maintenance_type)
+        records = [r for r in records if type_key(r.maintenance_type) == wanted]
+    return sorted(records, key=lambda r: (r.service_date, r.id), reverse=order != OLDEST_FIRST)
+
+
+def type_options(records: Iterable[MaintenanceRecord]) -> list[str]:
+    """Distinct maintenance types for the filter, alphabetically; the first spelling seen wins."""
+    seen: dict[str, str] = {}
+    for record in records:
+        seen.setdefault(type_key(record.maintenance_type), record.maintenance_type)
+    return sorted(seen.values(), key=type_key)

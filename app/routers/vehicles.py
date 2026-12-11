@@ -82,14 +82,27 @@ def render_detail(
     status_code: int = 200,
 ) -> HTMLResponse:
     """Vehicle page: history, add-maintenance form and edit form. Also used by the maintenance router."""
-    records = sorted(vehicle.maintenance_records, key=lambda r: r.service_date, reverse=True)
+    sort = request.query_params.get("sort", maintenance_service.NEWEST_FIRST)
+    if sort not in (maintenance_service.NEWEST_FIRST, maintenance_service.OLDEST_FIRST):
+        sort = maintenance_service.NEWEST_FIRST
+    type_filter = request.query_params.get("type", "").strip()
+    type_options = maintenance_service.type_options(vehicle.maintenance_records)
+    selected_type = next(
+        (t for t in type_options if type_filter and maintenance_service.type_key(t) == maintenance_service.type_key(type_filter)),
+        None,
+    )
     return templates.TemplateResponse(
         request,
         "vehicles/detail.html",
         {
             "active_nav": "vehicles",
             "vehicle": vehicle,
-            "records": records,
+            "records": maintenance_service.history(vehicle.maintenance_records, type_filter, sort),
+            "record_count": len(vehicle.maintenance_records),
+            "type_options": type_options,
+            "selected_type": selected_type,
+            "sort": sort,
+            "type_filter": type_filter,
             "values": values or _form_values(vehicle),
             "errors": errors or {},
             "maintenance_values": maintenance_values or {"service_date": date.today().isoformat()},
