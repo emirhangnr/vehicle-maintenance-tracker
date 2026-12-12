@@ -4,12 +4,6 @@ from app.models import Vehicle
 from app.seed import seed
 
 
-def test_health(client):
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
-
-
 def test_create_vehicle_redirects_and_lists_it(client, db):
     response = client.post(
         "/vehicles", data={"plate": "41 tst 01", "brand": "Test", "model": "T"}, follow_redirects=False

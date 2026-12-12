@@ -119,6 +119,25 @@ docker compose down                          # verileri silmek için: docker com
 
 Uygulama http://localhost:8000 adresinde açılır.
 
+## İzleme ve Loglama
+
+`GET /health` uygulamanın ve veritabanı bağlantısının durumunu döner. Veritabanına ulaşılamazsa
+HTTP 503 döner; Docker `HEALTHCHECK` ve Render Health Check bu endpoint'i kullanır.
+
+```json
+{"status": "ok", "database": "ok", "version": "0.7.0", "commit": "4196f88"}
+```
+
+`commit` alanı Render'daki deploy'un commit kısaltmasıdır; yerelde `null` olur.
+
+Loglar stdout'a tek satır JSON olarak yazılır. Her istek için yöntem, yol, durum kodu ve süre
+kaydedilir; sorgu parametreleri, form verileri ve veritabanı bağlantı adresi loglanmaz.
+`/health` ve statik dosya istekleri yalnızca `LOG_LEVEL=DEBUG` iken görünür.
+
+```json
+{"timestamp": "2026-12-12T15:11:45.225+00:00", "level": "INFO", "logger": "app", "message": "request", "method": "GET", "path": "/vehicles", "status": 200, "duration_ms": 20.9}
+```
+
 ## Bağlantılar
 
 | | |

@@ -572,3 +572,5 @@ CI/CD Pipeline     : https://github.com/<kullanici>/vehicle-maintenance-tracker/
 | 2026-12-12 | `HEALTHCHECK` Python standart kütüphanesiyle yapılır (curl kurulmaz) | İmaja ek paket eklenmez |
 | 2026-12-12 | `docker-compose.yml` yalnızca uygulama + SQLite (Docker volume) | Ek imaj indirmesi yok; Postgres uyumu CI'da zaten test ediliyor |
 | 2026-12-12 | CI'da imaj `docker build` komutuyla kurulur, konteyner çalıştırılıp `/health` doğrulanır | Marketplace eylemi gerekmez; imajın gerçekten çalıştığı her PR'da kanıtlanır |
+| 2026-12-12 | `/health` veritabanına `SELECT 1` gönderir; bağlantı yoksa HTTP 503 döner. Yanıtta sürüm (`app/__init__.py`) ve Render'ın verdiği commit kısaltması bulunur | Render Health Check veritabanı kopunca servisi sağlıksız görür; hangi sürümün çalıştığı tek istekle görülür |
+| 2026-12-12 | Loglar stdout'a tek satır JSON olarak yazılır (stdlib `logging` + özel formatter); her istek için yöntem, yol, durum kodu ve süre loglanır | Ek paket gerekmez; Render log panelinde okunur ve aranabilir. Sorgu parametreleri, form verisi ve bağlantı adresi loglanmaz |
