@@ -1,5 +1,7 @@
 # Araç Bakım Takip Sistemi
 
+[![CI](https://github.com/emirhangnr/vehicle-maintenance-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/emirhangnr/vehicle-maintenance-tracker/actions/workflows/ci.yml)
+
 Araçların bakım ve servis kayıtlarını yöneten, yaklaşan ve geciken bakımları hatırlatan web uygulaması.
 
 > YZM6443 Modern Yazılım Mühendisliği: Bulut ve DevOps — dönem projesi.
@@ -101,7 +103,7 @@ pytest --cov=app --cov-report=term-missing
 | | |
 |---|---|
 | Kanban Board | https://github.com/users/emirhangnr/projects/1 |
-| CI/CD Pipeline | _eklenecek_ |
+| CI/CD Pipeline | https://github.com/emirhangnr/vehicle-maintenance-tracker/actions |
 | Bulut Uygulaması | _eklenecek_ |
 
 ## Gizlilik
