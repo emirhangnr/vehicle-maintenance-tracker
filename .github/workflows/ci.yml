@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR runs are cancelled; runs on main are never cut off in the middle of a deploy.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -103,3 +104,42 @@ jobs:
         run: |
           docker ps -a
           docker logs app
+
+  deploy:
+    name: Deploy to Render
+    runs-on: ubuntu-latest
+    needs: [test, test-postgres, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://vehicle-maintenance-tracker-w8ya.onrender.com
+    env:
+      APP_URL: https://vehicle-maintenance-tracker-w8ya.onrender.com
+    steps:
+      - name: Trigger Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::RENDER_DEPLOY_HOOK_URL secret is not set"
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          echo "Deploy triggered for ${GITHUB_SHA::7}"
+
+      - name: Wait until the new commit is live
+        run: |
+          expected="${GITHUB_SHA::7}"
+          for i in $(seq 1 60); do
+            body=$(curl -fsS --max-time 30 "$APP_URL/health" || true)
+            echo "[$i] $body"
+            case "$body" in
+              *"\"commit\":\"$expected\""*"\"status\":\"ok\""*|*"\"status\":\"ok\""*"\"commit\":\"$expected\""*)
+                echo "Commit $expected is live and healthy"
+                exit 0
+                ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Commit $expected did not go live within 15 minutes"
+          exit 1

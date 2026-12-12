@@ -138,13 +138,27 @@ kaydedilir; sorgu parametreleri, form verileri ve veritabanı bağlantı adresi 
 {"timestamp": "2026-12-12T15:11:45.225+00:00", "level": "INFO", "logger": "app", "message": "request", "method": "GET", "path": "/vehicles", "status": 200, "duration_ms": 20.9}
 ```
 
+## CI/CD
+
+Her pull request'te ve `main`'e her push'ta GitHub Actions şu işleri çalıştırır:
+
+1. **Tests (SQLite) + coverage** — testler ve en az %80 kapsama şartı
+2. **Tests (PostgreSQL)** — aynı testler geçici bir PostgreSQL 17 konteynerinde
+3. **Docker image build** — imaj build edilir, konteyner çalıştırılıp `/health` doğrulanır
+4. **Deploy to Render** — yalnızca `main`'e push'ta ve ilk üç iş geçtiyse: Render deploy hook'u
+   tetiklenir, ardından `/health` yanıtındaki `commit` yeni commit'e eşit olana kadar beklenir
+
+`main` dalı korumalıdır: ilk üç iş geçmeden pull request merge edilemez. Render'da otomatik deploy
+kapalıdır; buluta yalnızca testleri geçen kod çıkar. Deploy hook adresi yalnızca GitHub Secrets'ta
+(`RENDER_DEPLOY_HOOK_URL`), veritabanı adresi yalnızca Render ortam değişkenlerinde tutulur.
+
 ## Bağlantılar
 
 | | |
 |---|---|
 | Kanban Board | https://github.com/users/emirhangnr/projects/1 |
 | CI/CD Pipeline | https://github.com/emirhangnr/vehicle-maintenance-tracker/actions |
-| Bulut Uygulaması | _eklenecek_ |
+| Bulut Uygulaması | https://vehicle-maintenance-tracker-w8ya.onrender.com |
 
 ## Gizlilik
 
