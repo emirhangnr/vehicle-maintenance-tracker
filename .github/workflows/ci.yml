@@ -69,3 +69,37 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    needs: [test, test-postgres]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t vehicle-maintenance-tracker:ci .
+
+      - name: Run container
+        run: docker run -d --name app -p 8000:8000 vehicle-maintenance-tracker:ci
+
+      - name: Wait for container to become healthy
+        run: |
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' app)
+            echo "health: $status"
+            [ "$status" = "healthy" ] && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Check /health and non-root user
+        run: |
+          curl -fsS http://localhost:8000/health
+          test "$(docker exec app id -u)" != "0"
+
+      - name: Show container status and logs
+        if: always()
+        run: |
+          docker ps -a
+          docker logs app
