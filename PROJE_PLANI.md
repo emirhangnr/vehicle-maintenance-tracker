@@ -564,3 +564,6 @@ CI/CD Pipeline     : https://github.com/<kullanici>/vehicle-maintenance-tracker/
 | 2026-11-01 | Haftalık GitHub milestone'ları | Haftalık sunum ve snapshot'larda ilerlemeyi gruplar, CSV export'ta hafta bilgisi kalır |
 | 2026-11-27 | Hatırlatmada araç + bakım tipi başına yalnızca en son kayıt dikkate alınır | Yeni bakım girildiğinde eski kaydın hatırlatması düşer; ayrı "tamamlandı" alanı gerekmez |
 | 2026-12-04 | Bakım kilometresi aracın güncel kilometresinden büyükse araç kilometresi güncellenir | Kilometre bazlı hatırlatma ek bir adım gerektirmeden güncel kalır |
+| 2026-12-12 | CI'da yalnızca GitHub'ın resmi eylemleri: `actions/checkout`, `actions/setup-python` | Marketplace'ten üçüncü taraf eylem yok; sürümler ana sürüme sabit |
+| 2026-12-12 | CI testleri SQLite'a ek olarak PostgreSQL servis konteynerinde de çalışır | Buluttaki Neon Postgres'e özgü hatalar deploy'dan önce yakalanır |
+| 2026-12-12 | CI'da en az %80 test kapsaması zorunlu (`--cov-fail-under=80`) | Kapsama raporu kalite kapısına dönüşür; ek araç gerekmez |

@@ -12,18 +12,31 @@ from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app import models  # noqa: E402, F401  (registers tables on Base.metadata)
+from app.config import Settings  # noqa: E402
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Vehicle  # noqa: E402
 
+# Tests run on in-memory SQLite by default. CI also runs them on PostgreSQL by setting
+# TEST_DATABASE_URL, so database-specific problems show up before deployment.
+TEST_DATABASE_URL = Settings(database_url=os.environ.get("TEST_DATABASE_URL", "sqlite://")).database_url
+
+
+def _create_test_engine():
+    if TEST_DATABASE_URL.startswith("sqlite"):
+        # StaticPool keeps a single connection, so every session sees the same in-memory database.
+        return create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    return create_engine(TEST_DATABASE_URL)
+
 
 @pytest.fixture
 def session_factory() -> Iterator[sessionmaker]:
-    """A fresh, empty in-memory database for each test."""
-    # StaticPool keeps a single connection, so every session sees the same in-memory database.
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    """A fresh, empty database for each test."""
+    engine = _create_test_engine()
+    Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    Base.metadata.drop_all(engine)
     engine.dispose()
 
 
