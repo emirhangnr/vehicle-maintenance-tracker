@@ -76,8 +76,6 @@ bu projenin kapsamında değildir.
 
 ## Kurulum
 
-> Uygulama kodu henüz eklenmedi; aşağıdaki adımlar sonraki haftalarda geçerli olacaktır.
-
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -97,6 +95,29 @@ uvicorn app.main:app --reload
 pytest
 pytest --cov=app --cov-report=term-missing
 ```
+
+## Docker
+
+İmaj `python:3.12.16-slim` tabanlıdır; çok aşamalı build ile yalnızca bağımlılıklar ve uygulama kodu
+son imaja girer, uygulama root olmayan bir kullanıcıyla çalışır. Konteyner `PORT` ortam değişkenindeki
+portu dinler (varsayılan `8000`) ve `HEALTHCHECK` ile `/health` endpoint'ini düzenli olarak kontrol eder.
+
+```bash
+docker build -t vehicle-maintenance-tracker .
+docker run -d --name vmt -p 8000:8000 vehicle-maintenance-tracker
+docker ps                          # STATUS sütununda (healthy) görünmeli
+```
+
+Yerel geliştirme için `docker-compose.yml` kullanılabilir; SQLite veritabanı `app-data` adlı Docker
+volume'unda saklanır ve konteyner yeniden başlatılsa da veriler korunur:
+
+```bash
+docker compose up -d --build
+docker compose exec app python -m app.seed   # isteğe bağlı: örnek veriler
+docker compose down                          # verileri silmek için: docker compose down -v
+```
+
+Uygulama http://localhost:8000 adresinde açılır.
 
 ## Bağlantılar
 

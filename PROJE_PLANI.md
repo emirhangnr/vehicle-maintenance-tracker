@@ -567,3 +567,8 @@ CI/CD Pipeline     : https://github.com/<kullanici>/vehicle-maintenance-tracker/
 | 2026-12-12 | CI'da yalnızca GitHub'ın resmi eylemleri: `actions/checkout`, `actions/setup-python` | Marketplace'ten üçüncü taraf eylem yok; sürümler ana sürüme sabit |
 | 2026-12-12 | CI testleri SQLite'a ek olarak PostgreSQL servis konteynerinde de çalışır | Buluttaki Neon Postgres'e özgü hatalar deploy'dan önce yakalanır |
 | 2026-12-12 | CI'da en az %80 test kapsaması zorunlu (`--cov-fail-under=80`) | Kapsama raporu kalite kapısına dönüşür; ek araç gerekmez |
+| 2026-12-12 | Docker taban imajı `python:3.12.16-slim` (yama sürümüne sabit); çok aşamalı build, root olmayan kullanıcı | Yerel, CI ve bulut aynı Python sürümünü kullanır; küçük imaj, daha az saldırı yüzeyi |
+| 2026-12-12 | Konteyner `PORT` ortam değişkenindeki portu dinler (varsayılan 8000) | Render portu ortam değişkeniyle veriyor; aynı imaj yerelde ve bulutta değişmeden çalışır |
+| 2026-12-12 | `HEALTHCHECK` Python standart kütüphanesiyle yapılır (curl kurulmaz) | İmaja ek paket eklenmez |
+| 2026-12-12 | `docker-compose.yml` yalnızca uygulama + SQLite (Docker volume) | Ek imaj indirmesi yok; Postgres uyumu CI'da zaten test ediliyor |
+| 2026-12-12 | CI'da imaj `docker build` komutuyla kurulur, konteyner çalıştırılıp `/health` doğrulanır | Marketplace eylemi gerekmez; imajın gerçekten çalıştığı her PR'da kanıtlanır |
