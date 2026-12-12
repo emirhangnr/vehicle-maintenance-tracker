@@ -1,0 +1,47 @@
+# Only requirements.txt and app/ are needed to build the image.
+
+# Version control and CI
+.git
+.gitignore
+.github
+
+# Secrets and local environment
+.env
+.env.*
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Tests and coverage
+tests/
+pytest.ini
+requirements-dev.txt
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Documentation and project files
+docs/
+*.md
+scripts/
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
