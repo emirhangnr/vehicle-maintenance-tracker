@@ -1,0 +1,17 @@
+# Local development: runs the app container with SQLite stored in a named volume.
+services:
+  app:
+    build: .
+    image: vehicle-maintenance-tracker:local
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/vehicle_maintenance.db
+      LOG_LEVEL: INFO
+      APP_ENV: development
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app-data:
