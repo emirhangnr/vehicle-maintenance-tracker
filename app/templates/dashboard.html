@@ -2,40 +2,45 @@
 {% block title %}Panel{% endblock %}
 
 {% block content %}
-<h1>Panel</h1>
+<div class="page-header">
+  <div>
+    <h1>Panel</h1>
+    <p class="subtitle">Araçlarınızın bakım durumuna genel bakış</p>
+  </div>
+</div>
 
 <div class="stats">
   <a class="stat" href="/vehicles">
-    <span class="stat-value">{{ vehicle_count }}</span>
     <span class="stat-label">Araç</span>
+    <span class="stat-value">{{ vehicle_count }}</span>
   </a>
   <a class="stat stat-overdue" href="/reminders#overdue">
-    <span class="stat-value">{{ summary.overdue | length }}</span>
     <span class="stat-label">Geciken bakım</span>
+    <span class="stat-value">{{ summary.overdue | length }}</span>
   </a>
   <a class="stat stat-upcoming" href="/reminders#upcoming">
-    <span class="stat-value">{{ summary.upcoming | length }}</span>
     <span class="stat-label">Yaklaşan bakım</span>
+    <span class="stat-value">{{ summary.upcoming | length }}</span>
   </a>
 </div>
 
 <section class="card">
-  <h2>Geciken bakımlar</h2>
+  <div class="card-header">
+    <h2>Geciken bakımlar</h2>
+    {% if summary.overdue | length > preview %}<a class="card-link" href="/reminders#overdue">Tümünü gör ({{ summary.overdue | length }})</a>{% endif %}
+  </div>
   {% with items = summary.overdue[:preview], empty_text = "Geciken bakım yok." %}
     {% include "_reminder_table.html" %}
   {% endwith %}
-  {% if summary.overdue | length > preview %}
-  <p><a href="/reminders#overdue">Tümünü gör ({{ summary.overdue | length }})</a></p>
-  {% endif %}
 </section>
 
 <section class="card">
-  <h2>Yaklaşan bakımlar</h2>
+  <div class="card-header">
+    <h2>Yaklaşan bakımlar</h2>
+    {% if summary.upcoming | length > preview %}<a class="card-link" href="/reminders#upcoming">Tümünü gör ({{ summary.upcoming | length }})</a>{% endif %}
+  </div>
   {% with items = summary.upcoming[:preview], empty_text = "Önümüzdeki 30 gün içinde bakım yok." %}
     {% include "_reminder_table.html" %}
   {% endwith %}
-  {% if summary.upcoming | length > preview %}
-  <p><a href="/reminders#upcoming">Tümünü gör ({{ summary.upcoming | length }})</a></p>
-  {% endif %}
 </section>
 {% endblock %}

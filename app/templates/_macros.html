@@ -1,13 +1,19 @@
-{# Form field with label and inline error. `values` and `errors` are dicts keyed by field name. #}
-{% macro field(name, label, values, errors, type="text", required=false, extra="", wide=false) %}
-  <div class="field{% if wide %} wide{% endif %}{% if errors.get(name) %} has-error{% endif %}">
-    <label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+{# Form field with label, optional hint and inline error. `values` and `errors` are dicts keyed by field name.
+   `extra` is raw HTML attributes built only from constants in templates; never pass user input in it. #}
+{# `reset` is the value the field returns to when its modal dialog is closed (default: empty). #}
+{% macro field(name, label, values, errors, type="text", required=false, extra="", wide=false, hint="", id=none, reset=none) %}
+  <div class="field{% if wide %} wide{% endif %}{% if errors.get(name) %} has-error{% endif %}" {% if id %}id="{{ id }}"{% endif %}>
+    <label for="{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
     {% if type == "textarea" %}
-    <textarea id="{{ name }}" name="{{ name }}" rows="3" {{ extra }}>{{ values.get(name, '') }}</textarea>
+    <textarea id="{{ name }}" name="{{ name }}" rows="3" {{ extra | safe }}>{{ values.get(name, '') }}</textarea>
     {% else %}
     <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}"
-           {% if required %}required{% endif %} {{ extra }}>
+           {% if required %}required{% endif %} {% if reset is not none %}data-reset-value="{{ reset }}"{% endif %} {{ extra | safe }}>
     {% endif %}
     {% if errors.get(name) %}<span class="field-error">{{ errors[name] }}</span>{% endif %}
+    {% if hint %}<span class="field-hint">{{ hint }}</span>{% endif %}
   </div>
 {% endmacro %}
+
+{# Vehicle plate rendered like a number plate. #}
+{% macro plate(text) %}<span class="plate">{{ text }}</span>{% endmacro %}

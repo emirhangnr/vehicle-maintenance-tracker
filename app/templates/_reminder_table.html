@@ -1,4 +1,5 @@
 {# Reminder table. Expects `items` (list of Reminder) and `empty_text`. #}
+{% from "_macros.html" import plate %}
 {% if items %}
 <div class="table-wrap">
   <table>
@@ -13,11 +14,11 @@
     <tbody>
       {% for r in items %}
       <tr>
-        <td><a href="/vehicles/{{ r.vehicle_id }}">{{ r.plate }}</a></td>
-        <td>{{ r.maintenance_type }}</td>
+        <td><a class="row-link" href="/vehicles/{{ r.vehicle_id }}">{{ plate(r.plate) }}</a></td>
+        <td><span class="tag">{{ r.maintenance_type }}</span></td>
         <td>
           {% if r.next_due_date %}{{ r.next_due_date | tr_date }}{% endif %}
-          {% if r.next_due_date and r.next_due_km %} / {% endif %}
+          {% if r.next_due_date and r.next_due_km %}<span class="muted"> · </span>{% endif %}
           {% if r.next_due_km %}{{ r.next_due_km | tr_int }} km{% endif %}
         </td>
         <td>
@@ -36,5 +37,5 @@
   </table>
 </div>
 {% else %}
-<p class="muted">{{ empty_text }}</p>
+<p class="empty">{{ empty_text }}</p>
 {% endif %}

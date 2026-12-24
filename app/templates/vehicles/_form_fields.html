@@ -1,9 +1,19 @@
-{# Vehicle form fields. Expects `values` and `errors` dicts in the context. #}
+{# Vehicle form fields. Expects `values` and `errors` dicts in the context. Optional: `reset_values` (what the
+   fields return to when the dialog closes) and `min_km` (lowest allowed odometer when editing). #}
 {% from "_macros.html" import field %}
+{% set lim = form_limits() %}
+{% set rv = reset_values or {} %}
+{% set name_attrs = 'maxlength="' ~ lim.name_max_length ~ '" pattern="' ~ lim.name_pattern ~ '" title="Harf, rakam, boşluk ve - . / kullanılabilir" autocomplete="off"' %}
 <div class="form-grid">
-  {{ field("plate", "Plaka", values, errors, required=true, extra='maxlength="20" placeholder="34 ABC 123"') }}
-  {{ field("brand", "Marka", values, errors, required=true, extra='maxlength="50"') }}
-  {{ field("model", "Model", values, errors, required=true, extra='maxlength="50"') }}
-  {{ field("year", "Model yılı", values, errors, type="number", extra='min="1950"') }}
-  {{ field("current_km", "Güncel kilometre", values, errors, type="number", extra='min="0"') }}
+  {{ field("plate", "Plaka", values, errors, required=true,
+           extra='maxlength="12" class="plate-input" autocomplete="off" spellcheck="false" placeholder="34 ABC 123" pattern="' ~ lim.plate_pattern ~ '" title="Türkiye plakası, ör. 34 ABC 123"',
+           hint="İl kodu (01–81), 1–3 harf ve rakamlar", reset=rv.get("plate")) }}
+  {{ field("brand", "Marka", values, errors, required=true, extra=name_attrs ~ ' placeholder="Ör. Renault"', reset=rv.get("brand")) }}
+  {{ field("model", "Model", values, errors, required=true, extra=name_attrs ~ ' placeholder="Ör. Clio"', reset=rv.get("model")) }}
+  {{ field("year", "Model yılı", values, errors, type="number",
+           extra='min="' ~ lim.min_year ~ '" max="' ~ lim.max_year ~ '" step="1" inputmode="numeric" placeholder="' ~ (lim.max_year - 1) ~ '"',
+           hint=lim.min_year ~ "–" ~ lim.max_year, reset=rv.get("year")) }}
+  {{ field("current_km", "Güncel kilometre", values, errors, type="number",
+           extra='min="' ~ (min_km or 0) ~ '" max="' ~ lim.max_km ~ '" step="1" inputmode="numeric" placeholder="0"',
+           hint=("Bakım kayıtlarına göre en az " ~ (min_km | tr_int) ~ " km") if min_km else "", reset=rv.get("current_km")) }}
 </div>
