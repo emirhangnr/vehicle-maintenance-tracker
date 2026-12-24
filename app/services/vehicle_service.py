@@ -34,6 +34,12 @@ def create_vehicle(db: Session, data: VehicleIn) -> Vehicle:
     return vehicle
 
 
+def highest_recorded_km(vehicle: Vehicle) -> int | None:
+    """The highest odometer reading in the vehicle's maintenance records, if any."""
+    readings = [r.odometer_km for r in vehicle.maintenance_records if r.odometer_km is not None]
+    return max(readings, default=None)
+
+
 def update_vehicle(db: Session, vehicle: Vehicle, data: VehicleIn) -> Vehicle:
     _ensure_plate_is_free(db, data.plate, exclude_id=vehicle.id)
     for field, value in data.model_dump().items():
