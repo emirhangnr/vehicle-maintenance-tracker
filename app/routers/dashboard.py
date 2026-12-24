@@ -10,7 +10,8 @@ router = APIRouter(tags=["reminders"])
 DASHBOARD_PREVIEW = 5
 
 
-@router.get("/", response_class=HTMLResponse)
+# HEAD is accepted too: Render and uptime checkers probe the home page with it.
+@router.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def dashboard(request: Request, db: DbSession) -> HTMLResponse:
     summary = reminder_service.get_reminders(db)
     return templates.TemplateResponse(

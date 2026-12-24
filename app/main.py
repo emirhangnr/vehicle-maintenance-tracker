@@ -4,7 +4,9 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
 from app import models  # noqa: F401  (registers tables on Base.metadata)
@@ -12,7 +14,7 @@ from app.config import get_settings
 from app.database import Base, engine
 from app.logging_config import configure_logging
 from app.routers import dashboard, health, maintenances, vehicles
-from app.templating import STATIC_DIR
+from app.templating import STATIC_DIR, templates
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -40,6 +42,15 @@ app.include_router(health.router)
 app.include_router(dashboard.router)
 app.include_router(vehicles.router)
 app.include_router(maintenances.router)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def not_found_page(request: Request, exc: StarletteHTTPException) -> Response:
+    """Browsers get a Turkish 404 page; other clients keep FastAPI's JSON response."""
+    if exc.status_code == 404 and "text/html" in request.headers.get("accept", ""):
+        message = exc.detail if exc.detail != "Not Found" else "Aradığınız sayfa bulunamadı."
+        return templates.TemplateResponse(request, "not_found.html", {"message": message}, status_code=404)
+    return await http_exception_handler(request, exc)
 
 
 @app.middleware("http")

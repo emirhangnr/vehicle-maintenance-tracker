@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationInfo, field_validator
 
-from app.schemas.common import invalid, is_blank, optional_non_negative_int, required_text
+from app.schemas.common import invalid, is_blank, optional_km, required_text
 
 MAX_COST = Decimal("99999999.99")
 THOUSANDS_ONLY = re.compile(r"\d{1,3}(\.\d{3})+")
@@ -48,7 +48,11 @@ def _parse_cost(value: Any) -> Decimal | None:
 
 
 class MaintenanceIn(BaseModel):
-    """Validated maintenance record data coming from a form. Error messages are user-facing (Turkish)."""
+    """Validated maintenance record data coming from a form. Error messages are user-facing (Turkish).
+
+    Validate with ``context={"current_km": vehicle.current_km}`` to also check the next due
+    kilometre against the vehicle's odometer.
+    """
 
     maintenance_type: str
     service_date: date
@@ -69,12 +73,14 @@ class MaintenanceIn(BaseModel):
         parsed = _parse_date(value, "Bakım tarihi")
         if parsed is None:
             raise invalid("Bakım tarihi zorunludur.")
+        if parsed > date.today():
+            raise invalid("Bakım tarihi bugünden sonra olamaz.")
         return parsed
 
     @field_validator("odometer_km", mode="before")
     @classmethod
     def check_odometer(cls, value: Any) -> int | None:
-        return optional_non_negative_int(value, "Kilometre")
+        return optional_km(value, "Kilometre")
 
     @field_validator("cost", mode="before")
     @classmethod
@@ -102,5 +108,14 @@ class MaintenanceIn(BaseModel):
 
     @field_validator("next_due_km", mode="before")
     @classmethod
-    def check_next_due_km(cls, value: Any) -> int | None:
-        return optional_non_negative_int(value, "Sonraki bakım kilometresi")
+    def check_next_due_km(cls, value: Any, info: ValidationInfo) -> int | None:
+        next_due_km = optional_km(value, "Sonraki bakım kilometresi")
+        if next_due_km is None:
+            return None
+        # The vehicle's odometer after this record: the higher of its current and the service reading.
+        current_km = (info.context or {}).get("current_km")
+        readings = [km for km in (current_km, info.data.get("odometer_km")) if km is not None]
+        if readings and next_due_km <= max(readings):
+            reference = f"{max(readings):,}".replace(",", ".")
+            raise invalid(f"Sonraki bakım kilometresi, aracın güncel kilometresinden ({reference} km) büyük olmalıdır.")
+        return next_due_km

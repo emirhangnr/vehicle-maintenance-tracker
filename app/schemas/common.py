@@ -1,5 +1,6 @@
 """Helpers shared by form schemas. Error messages are user-facing (Turkish)."""
 
+import re
 from typing import Any
 
 from pydantic import ValidationError
@@ -23,6 +24,20 @@ def required_text(value: Any, label: str, max_length: int) -> str:
     return text
 
 
+MAX_KM = 2_000_000
+
+# Letters (including Turkish), digits, spaces and - . / : enough for brand and model names.
+NAME_PATTERN = re.compile(r"[0-9A-Za-zÇĞİÖŞÜçğıöşü .\-/]+")
+NAME_PATTERN_HTML = r"[0-9A-Za-zÇĞİÖŞÜçğıöşü .\-\/]+"
+
+
+def name_text(value: Any, label: str, max_length: int) -> str:
+    text = required_text(value, label, max_length)
+    if not NAME_PATTERN.fullmatch(text):
+        raise invalid(f"{label} yalnızca harf, rakam, boşluk ve - . / içerebilir.")
+    return text
+
+
 def optional_int(value: Any, label: str) -> int | None:
     if is_blank(value):
         return None
@@ -36,6 +51,13 @@ def optional_non_negative_int(value: Any, label: str) -> int | None:
     number = optional_int(value, label)
     if number is not None and number < 0:
         raise invalid(f"{label} negatif olamaz.")
+    return number
+
+
+def optional_km(value: Any, label: str) -> int | None:
+    number = optional_non_negative_int(value, label)
+    if number is not None and number > MAX_KM:
+        raise invalid(f"{label} en fazla {MAX_KM:,} olabilir.".replace(",", "."))
     return number
 
 

@@ -22,6 +22,7 @@ FLASH_MESSAGES = {
     "updated": "Araç bilgileri güncellendi.",
     "deleted": "Araç silindi.",
     "record_added": "Bakım kaydı eklendi.",
+    "record_deleted": "Bakım kaydı silindi.",
 }
 DUPLICATE_PLATE = "Bu plakaya sahip bir araç zaten kayıtlı."
 
@@ -104,8 +105,12 @@ def render_detail(
             "sort": sort,
             "type_filter": type_filter,
             "values": values or _form_values(vehicle),
+            "vehicle_values": _form_values(vehicle),
+            "min_km": vehicle_service.highest_recorded_km(vehicle) or 0,
             "errors": errors or {},
             "maintenance_values": maintenance_values or {"service_date": date.today().isoformat()},
+            "other_type": maintenance_service.OTHER_TYPE,
+            "today": date.today().isoformat(),
             "maintenance_errors": maintenance_errors or {},
             "maintenance_types": maintenance_service.COMMON_MAINTENANCE_TYPES,
             "message": FLASH_MESSAGES.get(request.query_params.get("msg", "")),
@@ -140,7 +145,9 @@ def vehicle_detail(request: Request, vehicle_id: int, db: DbSession) -> HTMLResp
 def update_vehicle(request: Request, vehicle_id: int, db: DbSession, form: Annotated[VehicleForm, Depends()]):
     vehicle = vehicle_or_404(db, vehicle_id)
     try:
-        data = VehicleIn.model_validate(form.values)
+        data = VehicleIn.model_validate(
+            form.values, context={"min_km": vehicle_service.highest_recorded_km(vehicle)}
+        )
         vehicle_service.update_vehicle(db, vehicle, data)
     except ValidationError as exc:
         return render_detail(

@@ -1,44 +1,49 @@
 {% extends "base.html" %}
+{% from "_macros.html" import plate %}
 {% block title %}{{ vehicle.plate }}{% endblock %}
 
 {% block content %}
+<a class="back-link" href="/vehicles">← Araçlar</a>
 <div class="page-header">
-  <h1>{{ vehicle.plate }} <span class="muted">· {{ vehicle.brand }} {{ vehicle.model }}</span></h1>
-  <a class="btn secondary" href="/vehicles">← Araçlar</a>
+  <div>
+    <h1>{{ plate(vehicle.plate) }}</h1>
+    <p class="subtitle">{{ vehicle.brand }} {{ vehicle.model }}</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn secondary" type="button" data-open-dialog="edit-vehicle">Düzenle</button>
+    <button class="btn" type="button" data-open-dialog="new-maintenance">+ Bakım kaydı</button>
+  </div>
 </div>
 
-{% if message %}<div class="alert success">{{ message }}</div>{% endif %}
+{% if message %}<div class="alert success" role="status">{{ message }}</div>{% endif %}
 
-<p class="muted">
-  Model yılı: {{ vehicle.year or "—" }} · Güncel kilometre: {{ vehicle.current_km | tr_int }} km
-</p>
+<div class="facts">
+  <div class="fact"><span class="fact-label">Model yılı</span><span class="fact-value">{{ vehicle.year or "—" }}</span></div>
+  <div class="fact"><span class="fact-label">Güncel kilometre</span><span class="fact-value">{{ vehicle.current_km | tr_int }} km</span></div>
+  <div class="fact"><span class="fact-label">Bakım kaydı</span><span class="fact-value">{{ record_count }}</span></div>
+</div>
 
 <section class="card">
-  <h2>Bakım geçmişi</h2>
-  {% if record_count %}
-  <form method="get" action="/vehicles/{{ vehicle.id }}" class="filter-bar">
-    <div class="field">
-      <label for="type">Bakım tipi</label>
+  <div class="card-header">
+    <h2>Bakım geçmişi</h2>
+    {% if record_count %}
+    <form method="get" action="/vehicles/{{ vehicle.id }}" class="filter-bar" data-auto-submit>
+      <label class="visually-hidden" for="type">Bakım tipi</label>
       <select id="type" name="type">
-        <option value="">Tümü</option>
+        <option value="">Tüm bakım tipleri</option>
         {% for t in type_options %}
         <option value="{{ t }}" {% if t == selected_type %}selected{% endif %}>{{ t }}</option>
         {% endfor %}
       </select>
-    </div>
-    <div class="field">
-      <label for="sort">Sıralama</label>
+      <label class="visually-hidden" for="sort">Sıralama</label>
       <select id="sort" name="sort">
         <option value="desc" {% if sort == "desc" %}selected{% endif %}>Yeniden eskiye</option>
         <option value="asc" {% if sort == "asc" %}selected{% endif %}>Eskiden yeniye</option>
       </select>
-    </div>
-    <div class="form-actions">
-      <button class="btn secondary" type="submit">Uygula</button>
-      {% if type_filter or sort != "desc" %}<a class="btn secondary" href="/vehicles/{{ vehicle.id }}">Temizle</a>{% endif %}
-    </div>
-  </form>
-  {% endif %}
+      <noscript><button class="btn secondary" type="submit">Uygula</button></noscript>
+    </form>
+    {% endif %}
+  </div>
   {% if records %}
   <div class="table-wrap">
     <table>
@@ -50,62 +55,125 @@
           <th class="num">Maliyet (TL)</th>
           <th>Sonraki bakım</th>
           <th>Not</th>
+          <th class="actions"><span class="visually-hidden">İşlemler</span></th>
         </tr>
       </thead>
       <tbody>
         {% for r in records %}
         <tr>
           <td>{{ r.service_date | tr_date }}</td>
-          <td>{{ r.maintenance_type }}</td>
+          <td><span class="tag">{{ r.maintenance_type }}</span></td>
           <td class="num">{{ r.odometer_km | tr_int }}</td>
           <td class="num">{{ r.cost | tr_money }}</td>
           <td>
             {% if r.next_due_date %}{{ r.next_due_date | tr_date }}{% endif %}
-            {% if r.next_due_date and r.next_due_km %} / {% endif %}
+            {% if r.next_due_date and r.next_due_km %}<span class="muted"> · </span>{% endif %}
             {% if r.next_due_km %}{{ r.next_due_km | tr_int }} km{% endif %}
-            {% if not r.next_due_date and not r.next_due_km %}—{% endif %}
+            {% if not r.next_due_date and not r.next_due_km %}<span class="muted">—</span>{% endif %}
           </td>
-          <td>{{ r.notes or "" }}</td>
+          <td class="notes">{{ r.notes or "" }}</td>
+          <td class="actions">
+            <form method="post" action="/vehicles/{{ vehicle.id }}/maintenances/{{ r.id }}/delete"
+                  onsubmit='return confirm({{ (r.service_date | tr_date ~ " tarihli " ~ r.maintenance_type ~ " kaydı silinsin mi?") | tojson }});'>
+              <button class="icon-btn" type="submit" title="Kaydı sil" aria-label="Kaydı sil">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+              </button>
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   {% elif record_count %}
-  <p class="muted">Seçilen bakım tipinde kayıt yok.</p>
+  <p class="empty">Seçilen bakım tipinde kayıt yok.</p>
   {% else %}
-  <p class="muted">Bu araç için henüz bakım kaydı yok.</p>
+  <p class="empty">Bu araç için henüz bakım kaydı yok. <strong>+ Bakım kaydı</strong> düğmesiyle ilk kaydı ekleyebilirsiniz.</p>
   {% endif %}
 </section>
 
-<section class="card" id="new-maintenance">
-  <h2>Bakım kaydı ekle</h2>
-  {% if maintenance_errors %}<div class="alert error">Lütfen işaretli alanları düzeltin.</div>{% endif %}
-  <form method="post" action="/vehicles/{{ vehicle.id }}/maintenances" novalidate>
-    {% include "vehicles/_maintenance_fields.html" %}
-    <div class="form-actions">
+
+
+<dialog class="modal" id="new-maintenance" aria-labelledby="new-maintenance-title" {% if maintenance_errors %}data-open-on-load{% endif %}>
+  <form method="post" action="/vehicles/{{ vehicle.id }}/maintenances">
+    <div class="modal-header">
+      <h2 id="new-maintenance-title">Bakım kaydı ekle</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Kapat" title="Kapat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      {% if maintenance_errors %}<div class="alert error">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+      {% include "vehicles/_maintenance_fields.html" %}
+    </div>
+    <div class="modal-footer">
+      <button class="btn secondary" type="button" data-close-dialog>Vazgeç</button>
       <button class="btn" type="submit">Bakım kaydını ekle</button>
     </div>
   </form>
-</section>
+</dialog>
 
-<section class="card">
-  <h2>Araç bilgilerini düzenle</h2>
-  {% if errors %}<div class="alert error">Lütfen işaretli alanları düzeltin.</div>{% endif %}
-  <form method="post" action="/vehicles/{{ vehicle.id }}/edit" novalidate>
-    {% include "vehicles/_form_fields.html" %}
-    <div class="form-actions">
+<dialog class="modal" id="edit-vehicle" aria-labelledby="edit-vehicle-title" {% if errors %}data-open-on-load{% endif %}>
+  <form method="post" action="/vehicles/{{ vehicle.id }}/edit">
+    <div class="modal-header">
+      <h2 id="edit-vehicle-title">Araç bilgilerini düzenle</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Kapat" title="Kapat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      {% if errors %}<div class="alert error">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+      {% with reset_values = vehicle_values %}{% include "vehicles/_form_fields.html" %}{% endwith %}
+    </div>
+    <div class="modal-footer">
+      {# Submits the separate delete form below: forms cannot be nested. #}
+      <button class="btn danger-outline footer-start" type="submit" form="delete-vehicle">Aracı sil</button>
+      <button class="btn secondary" type="button" data-close-dialog>Vazgeç</button>
       <button class="btn" type="submit">Kaydet</button>
     </div>
   </form>
-</section>
+  <form id="delete-vehicle" method="post" action="/vehicles/{{ vehicle.id }}/delete" hidden
+        onsubmit='return confirm({{ (vehicle.plate ~ " plakalı araç ve tüm bakım kayıtları silinsin mi? Bu işlem geri alınamaz.") | tojson }});'></form>
+</dialog>
+{% endblock %}
 
-<section class="card">
-  <h2>Aracı sil</h2>
-  <p class="muted">Araç silindiğinde ona ait tüm bakım kayıtları da silinir. Bu işlem geri alınamaz.</p>
-  <form method="post" action="/vehicles/{{ vehicle.id }}/delete" class="inline-form"
-        onsubmit='return confirm({{ (vehicle.plate ~ " plakalı araç ve tüm bakım kayıtları silinsin mi?") | tojson }});'>
-    <button class="btn danger" type="submit">Aracı sil</button>
-  </form>
-</section>
+{% block scripts %}
+<script>
+  // Filter: apply as soon as a choice changes.
+  document.querySelectorAll("form[data-auto-submit] select").forEach((select) => {
+    select.addEventListener("change", () => select.form.submit());
+  });
+
+  // Maintenance type: show the free-text box only when "Diğer" is chosen.
+  const typeSelect = document.getElementById("maintenance_type");
+  const otherField = document.getElementById("other-type-field");
+  const otherInput = document.getElementById("maintenance_type_other");
+  function syncOtherType() {
+    const isOther = typeSelect.value === typeSelect.dataset.otherValue;
+    otherField.hidden = !isOther;
+    otherInput.required = isOther;
+    otherInput.disabled = !isOther;
+  }
+  typeSelect.addEventListener("change", () => {
+    syncOtherType();
+    if (!otherField.hidden) otherInput.focus();
+  });
+  syncOtherType();
+
+  // Next due date/km must come after the service date and the vehicle's odometer.
+  const serviceDate = document.getElementById("service_date");
+  const nextDueDate = document.getElementById("next_due_date");
+  const odometer = document.getElementById("odometer_km");
+  const nextDueKm = document.getElementById("next_due_km");
+  function syncLimits() {
+    nextDueDate.min = serviceDate.value;
+    const reading = Math.max(Number(nextDueKm.dataset.currentKm), Number(odometer.value) || 0);
+    nextDueKm.min = reading + 1;
+  }
+  serviceDate.addEventListener("input", syncLimits);
+  odometer.addEventListener("input", syncLimits);
+  syncLimits();
+  // app.js resets the form when the dialog closes; recompute the limits afterwards.
+  document.getElementById("new-maintenance").addEventListener("close", syncLimits);
+</script>
 {% endblock %}

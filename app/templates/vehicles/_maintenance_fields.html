@@ -1,15 +1,36 @@
-{# Maintenance record form fields. Expects `maintenance_values`, `maintenance_errors` and `maintenance_types`. #}
+{# Maintenance record form fields. Expects `maintenance_values`, `maintenance_errors`, `maintenance_types`,
+   `other_type` and `vehicle`. #}
 {% from "_macros.html" import field %}
 {% set v, e = maintenance_values, maintenance_errors %}
+{% set lim = form_limits() %}
+{% if v.get("maintenance_type") == other_type %}
+  {% set choice, other = other_type, v.get("maintenance_type_other", "") %}
+{% else %}
+  {% set choice, other = split_type(v.get("maintenance_type", "")) %}
+{% endif %}
 <div class="form-grid">
-  {{ field("maintenance_type", "Bakım tipi", v, e, required=true, extra='maxlength="50" list="maintenance-types"') }}
-  {{ field("service_date", "Bakım tarihi", v, e, type="date", required=true) }}
-  {{ field("odometer_km", "Bakım anındaki kilometre", v, e, type="number", extra='min="0"') }}
-  {{ field("cost", "Maliyet (TL)", v, e, extra='inputmode="decimal" placeholder="1.500,00"') }}
+  <div class="field{% if e.get('maintenance_type') %} has-error{% endif %}">
+    <label for="maintenance_type">Bakım tipi <span class="req" aria-hidden="true">*</span></label>
+    <select id="maintenance_type" name="maintenance_type" required data-other-value="{{ other_type }}">
+      <option value="" {% if not choice %}selected{% endif %} disabled>Seçin…</option>
+      {% for t in maintenance_types %}
+      <option value="{{ t }}" {% if t == choice %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+      <option value="{{ other_type }}" {% if choice == other_type %}selected{% endif %}>{{ other_type }}</option>
+    </select>
+    {% if e.get("maintenance_type") %}<span class="field-error">{{ e["maintenance_type"] }}</span>{% endif %}
+  </div>
+  {{ field("maintenance_type_other", "Bakım tipi (diğer)", {"maintenance_type_other": other}, e,
+           extra='maxlength="50" placeholder="Ör. Klima bakımı"', id="other-type-field",
+           hint="Listede olmayan bakım tipini yazın") }}
+  {{ field("service_date", "Bakım tarihi", v, e, type="date", required=true, reset=today, extra='max="' ~ today ~ '"') }}
+  {{ field("odometer_km", "Bakım anındaki kilometre", v, e, type="number",
+           extra='min="0" max="' ~ lim.max_km ~ '" step="1" inputmode="numeric" placeholder="' ~ vehicle.current_km ~ '"') }}
+  {{ field("cost", "Maliyet (TL)", v, e,
+           extra='inputmode="decimal" maxlength="15" pattern="[0-9.,]*" title="Ör. 1.500,00" placeholder="1.500,00"') }}
   {{ field("next_due_date", "Sonraki bakım tarihi", v, e, type="date") }}
-  {{ field("next_due_km", "Sonraki bakım kilometresi", v, e, type="number", extra='min="0"') }}
-  {{ field("notes", "Not", v, e, type="textarea", extra='maxlength="1000"', wide=true) }}
+  {{ field("next_due_km", "Sonraki bakım kilometresi", v, e, type="number",
+           extra='min="' ~ (vehicle.current_km + 1) ~ '" max="' ~ lim.max_km ~ '" step="1" inputmode="numeric" data-current-km="' ~ vehicle.current_km ~ '"',
+           hint=(vehicle.current_km | tr_int) ~ " km'den büyük olmalı") }}
+  {{ field("notes", "Not", v, e, type="textarea", extra='maxlength="1000" placeholder="İsteğe bağlı"', wide=true) }}
 </div>
-<datalist id="maintenance-types">
-  {% for t in maintenance_types %}<option value="{{ t }}">{% endfor %}
-</datalist>

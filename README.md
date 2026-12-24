@@ -24,7 +24,10 @@ Araçların bakım ve servis kayıtlarını yöneten, yaklaşan ve geciken bakı
 
 - **FR-1.1** Kullanıcı plaka, marka, model, model yılı ve güncel kilometre girerek araç ekleyebilmelidir.
 - **FR-1.2** Plaka, marka ve model zorunludur; plaka sistemde benzersiz olmalıdır.
-- **FR-1.3** Model yılı ve kilometre negatif olamaz; model yılı gelecek yıldan büyük olamaz.
+- **FR-1.7** Plaka Türkiye plaka biçiminde olmalıdır (il kodu 01–81, 1–3 harf, harf sayısına göre 2–5 rakam) ve
+  `34 ABC 123` biçiminde saklanır. Marka ve model en fazla 30 karakterdir; yalnızca harf, rakam, boşluk ve `- . /` içerebilir.
+- **FR-1.3** Model yılı 1950 ile gelecek yıl arasında, kilometre 0 ile 2.000.000 arasında olmalıdır. Araç
+  düzenlenirken kilometre, kayıtlı bakımlardaki en yüksek kilometrenin altına düşürülemez.
 - **FR-1.4** Kayıtlı araçlar liste halinde görüntülenebilmelidir.
 - **FR-1.5** Bir aracın bilgileri güncellenebilmelidir.
 - **FR-1.6** Bir araç silindiğinde ona ait tüm bakım kayıtları da silinmelidir.
@@ -33,9 +36,11 @@ Araçların bakım ve servis kayıtlarını yöneten, yaklaşan ve geciken bakı
 
 - **FR-2.1** Kullanıcı bir araca bakım tipi, bakım tarihi, bakım anındaki kilometre, maliyet ve not girerek
   bakım kaydı ekleyebilmelidir.
-- **FR-2.2** Bakım tipi ve bakım tarihi zorunludur; kilometre ve maliyet negatif olamaz.
+- **FR-2.2** Bakım tipi ve bakım tarihi zorunludur; bakım tarihi bugünden sonra olamaz; kilometre ve maliyet negatif olamaz.
+- **FR-2.6** Bakım tipi listeden seçilir; listede olmayan bakımlar için "Diğer" seçilip bakım tipi yazılır.
 - **FR-2.3** Kayda isteğe bağlı olarak bir sonraki bakım tarihi ve/veya kilometresi girilebilmelidir.
-- **FR-2.4** Bir sonraki bakım tarihi, bakım tarihinden önce olamaz.
+- **FR-2.4** Bir sonraki bakım tarihi, bakım tarihinden önce olamaz; bir sonraki bakım kilometresi aracın güncel
+  kilometresinden ve bakım anındaki kilometreden büyük olmalıdır.
 - **FR-2.5** Bakım kaydındaki kilometre aracın güncel kilometresinden büyükse, aracın güncel kilometresi
   bu değere güncellenir.
 
@@ -44,6 +49,8 @@ Araçların bakım ve servis kayıtlarını yöneten, yaklaşan ve geciken bakı
 - **FR-3.1** Araç detay sayfasında o araca ait tüm bakım kayıtları listelenmelidir.
 - **FR-3.2** Liste bakım tarihine göre (varsayılan: en yeni önce) sıralanabilmelidir.
 - **FR-3.3** Liste bakım tipine göre filtrelenebilmelidir.
+- **FR-3.4** Hatalı girilen bir bakım kaydı silinebilmelidir; aracın kilometresi geri alınmaz, hatırlatmalar
+  kalan kayıtlara göre yeniden hesaplanır.
 
 ### F4 — Bakım hatırlatma
 
