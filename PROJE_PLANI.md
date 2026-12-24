@@ -586,3 +586,4 @@ CI/CD Pipeline     : https://github.com/<kullanici>/vehicle-maintenance-tracker/
 | 2026-12-24 | Araç düzenlenirken kilometre, kayıtlı bakımlardaki en yüksek kilometrenin altına düşürülemez | Kilometre yalnızca ileri gider; km bazlı hatırlatmalar tutarlı kalır |
 | 2026-12-24 | Tarayıcıdan gelen 404 isteklerine Türkçe hata sayfası, diğer istemcilere JSON döner | Kullanıcı ham JSON görmez; API davranışı değişmez |
 | 2026-12-24 | Arayüz yalnızca kendi CSS'imizle sadeleştirildi; harici font, CDN veya CSS/JS kütüphanesi yok, JS yalnızca küçük satır içi betikler | Ek bağımlılık ve dış istek yok; sayfalar JS kapalıyken de çalışır |
+| 2026-12-24 | Teslim sürümü `1.0.0` (anlamsal sürümleme); sürüm yalnızca `app/__init__.py` içinde tutulur | 4 temel fonksiyon ve DevOps hattı tamamlandı; `/health` ve OpenAPI sayfası sürümü aynı kaynaktan gösterir |

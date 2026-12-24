@@ -132,7 +132,7 @@ Uygulama http://localhost:8000 adresinde açılır.
 HTTP 503 döner; Docker `HEALTHCHECK` ve Render Health Check bu endpoint'i kullanır.
 
 ```json
-{"status": "ok", "database": "ok", "version": "0.7.0", "commit": "4196f88"}
+{"status": "ok", "database": "ok", "version": "1.0.0", "commit": "069102d"}
 ```
 
 `commit` alanı Render'daki deploy'un commit kısaltmasıdır; yerelde `null` olur.
